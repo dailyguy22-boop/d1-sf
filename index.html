@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SuccessFactors Day 1 — Schema Reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F5F4EF;
+    --panel:#FFFFFF;
+    --ink:#1B211E;
+    --muted:#5C665F;
+    --line:#DEDBCF;
+    --accent:#25574A;
+    --accent-ink:#183C33;
+    --accent-soft:#E4EFE9;
+    --code:#8A4212;
+    --code-soft:#F3E7D8;
+    --warn:#9A3B1F;
+    --warn-soft:#FBE9E3;
+    --chip:#EDEAE0;
+    --radius:10px;
+    --maxw:900px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"IBM Plex Sans",sans-serif;
+    font-size:16px;
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+  }
+  code, .mono, .db-id, td.mono-cell, .qid, .kbd{
+    font-family:"IBM Plex Mono",monospace;
+  }
+  h1,h2,h3,h4{
+    font-family:"IBM Plex Serif",serif;
+    color:var(--accent-ink);
+    line-height:1.2;
+    margin:0 0 .5em 0;
+  }
+  a{color:var(--accent-ink);}
+
+  /* ---------- Layout shell ---------- */
+  .shell{
+    display:grid;
+    grid-template-columns:280px 1fr;
+    min-height:100vh;
+  }
+  @media (max-width:900px){
+    .shell{grid-template-columns:1fr;}
+    .sidebar{position:relative; height:auto; width:100%;}
+  }
+
+  /* ---------- Sidebar : "schema tree" ---------- */
+  .sidebar{
+    position:sticky; top:0; align-self:start;
+    height:100vh; overflow-y:auto;
+    background:#12201B;
+    color:#D9E4DE;
+    padding:26px 0 40px;
+    border-right:1px solid var(--line);
+  }
+  .sidebar-brand{
+    padding:0 22px 18px;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+    margin-bottom:14px;
+  }
+  .sidebar-brand .db-icon{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:30px;height:30px;border-radius:6px;
+    background:var(--accent);
+    color:#EFF6F1; font-family:"IBM Plex Mono"; font-weight:600; font-size:13px;
+    margin-bottom:10px;
+  }
+  .sidebar-brand h1{
+    color:#F2F5F1; font-size:16px; margin:0 0 3px; font-weight:600;
+  }
+  .sidebar-brand p{
+    color:#94A69C; font-size:12.5px; margin:0; font-family:"IBM Plex Mono";
+  }
+  .tree-label{
+    font-family:"IBM Plex Mono"; font-size:11px; letter-spacing:.08em;
+    text-transform:uppercase; color:#6E8377; padding:0 22px; margin:18px 0 6px;
+  }
+  .sidebar nav a{
+    display:flex; gap:10px; align-items:baseline;
+    text-decoration:none; color:#C3D2CB;
+    font-size:13.4px;
+    padding:7px 22px;
+    border-left:2px solid transparent;
+    transition:background .12s ease, color .12s ease, border-color .12s ease;
+  }
+  .sidebar nav a .n{
+    font-family:"IBM Plex Mono"; color:#5F7469; font-size:11.5px; min-width:18px;
+  }
+  .sidebar nav a:hover{ background:rgba(255,255,255,0.04); color:#fff; }
+  .sidebar nav a.active{
+    background:rgba(255,255,255,0.06);
+    color:#fff; border-left-color:#7FBFA3;
+  }
+
+  /* ---------- Main content ---------- */
+  .content{ padding:0; }
+  .hero{
+    padding:64px 40px 46px;
+    border-bottom:1px solid var(--line);
+    background:
+      radial-gradient(circle at 85% -10%, rgba(37,87,74,0.10), transparent 55%),
+      var(--bg);
+  }
+  .hero-inner{max-width:var(--maxw); margin:0 auto;}
+  .eyebrow{
+    font-family:"IBM Plex Mono"; font-size:12px; letter-spacing:.09em;
+    color:var(--accent); text-transform:uppercase; margin-bottom:14px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--code);}
+  .hero h1{ font-size:clamp(30px,4.2vw,44px); max-width:14ch; margin-bottom:14px;}
+  .hero .sub{ font-size:17px; color:var(--muted); max-width:60ch; margin-bottom:26px;}
+  .legend{
+    display:flex; flex-wrap:wrap; gap:10px;
+  }
+  .legend-item{
+    display:flex; align-items:center; gap:8px;
+    background:var(--panel); border:1px solid var(--line);
+    padding:8px 13px; border-radius:999px; font-size:13px; color:var(--ink);
+  }
+  .legend-item .sw{width:9px;height:9px;border-radius:3px;}
+  .sw-notes{background:var(--accent);}
+  .sw-real{background:var(--code);}
+  .sw-interview{background:#2E4C74;}
+
+  .section-wrap{ max-width:var(--maxw); margin:0 auto; padding:0 40px; }
+  section.topic{
+    padding:52px 0;
+    border-bottom:1px solid var(--line);
+    scroll-margin-top:24px;
+  }
+  section.topic:last-of-type{border-bottom:none;}
+
+  .topic-head{
+    display:flex; align-items:flex-start; gap:14px; margin-bottom:22px;
+  }
+  .topic-num{
+    font-family:"IBM Plex Mono"; font-size:13px; font-weight:600;
+    color:var(--accent); background:var(--accent-soft);
+    border:1px solid #CFE3D8;
+    padding:4px 9px; border-radius:6px; margin-top:5px; white-space:nowrap;
+  }
+  .topic-head h2{font-size:25px; margin:0;}
+
+  .panel{
+    border-radius:var(--radius);
+    border:1px solid var(--line);
+    background:var(--panel);
+    padding:20px 22px;
+    margin-bottom:16px;
+  }
+  .panel-label{
+    font-family:"IBM Plex Mono"; font-size:11.5px; letter-spacing:.07em;
+    text-transform:uppercase; display:flex; align-items:center; gap:8px;
+    margin-bottom:12px; font-weight:600;
+  }
+  .panel-notes{ border-left:3px solid var(--accent); }
+  .panel-notes .panel-label{ color:var(--accent-ink); }
+  .panel-real{ background:var(--code-soft); border-color:#E7D2B8; border-left:3px solid var(--code); }
+  .panel-real .panel-label{ color:var(--code); }
+  .panel-interview{ background:#EEF2F8; border-color:#CFD9EA; border-left:3px solid #2E4C74; position:relative; }
+  .panel-interview .panel-label{ color:#2E4C74; }
+  .panel-interview blockquote{
+    margin:0; font-style:italic; font-size:15px; color:#20293A;
+    padding-left:2px;
+  }
+  .panel-interview blockquote::before{ content:"“"; font-family:"IBM Plex Serif"; }
+  .panel-interview blockquote::after{ content:"”"; font-family:"IBM Plex Serif"; }
+  .copy-btn{
+    position:absolute; top:16px; right:16px;
+    font-family:"IBM Plex Mono"; font-size:11px; letter-spacing:.04em;
+    background:#2E4C74; color:#fff; border:none; border-radius:6px;
+    padding:6px 10px; cursor:pointer; opacity:.85;
+  }
+  .copy-btn:hover{opacity:1;}
+  .copy-btn.copied{background:var(--accent);}
+
+  .panel p{margin:0 0 12px;}
+  .panel p:last-child{margin-bottom:0;}
+  .panel ul, .panel ol{margin:0 0 12px; padding-left:20px;}
+  .panel li{margin-bottom:6px;}
+  .panel li:last-child{margin-bottom:0;}
+
+  table{ width:100%; border-collapse:collapse; margin:6px 0 14px; font-size:13.4px;}
+  table.field-table{ font-family:"IBM Plex Mono"; font-size:12.6px;}
+  th,td{ text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top;}
+  th{ font-family:"IBM Plex Sans"; font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); background:#FAF9F5;}
+  tr:last-child td{border-bottom:none;}
+  .tag{
+    display:inline-block; font-family:"IBM Plex Mono"; font-size:11px;
+    padding:2px 7px; border-radius:5px; background:var(--chip); color:var(--ink);
+    border:1px solid var(--line);
+  }
+  .tag.custom{ background:var(--code-soft); color:var(--code); border-color:#E7D2B8;}
+  .tag.type{ background:var(--accent-soft); color:var(--accent-ink); border-color:#CFE3D8;}
+
+  code.inline{
+    background:var(--chip); padding:1px 6px; border-radius:4px; font-size:0.88em;
+    color:var(--code);
+  }
+
+  .callout{
+    display:flex; gap:12px; align-items:flex-start;
+    border:1px dashed #C9C4B2; border-radius:8px; padding:14px 16px;
+    background:#FBFAF6; font-size:14px; color:var(--muted); margin:10px 0 0;
+  }
+  .callout b{color:var(--ink);}
+
+  .qa-item{ border-left:3px solid var(--line); padding-left:16px; margin-bottom:20px;}
+  .qa-item:last-child{margin-bottom:0;}
+  .qa-q{ font-weight:600; margin-bottom:6px; }
+  .qa-q .who{ font-family:"IBM Plex Mono"; font-size:11.5px; color:var(--code); margin-right:6px;}
+  .qa-a{ color:var(--ink); font-size:14.8px; }
+
+  .cheat-list{counter-reset:cheat;}
+  .cheat-item{
+    counter-increment:cheat;
+    display:flex; gap:14px; padding:14px 0; border-bottom:1px solid var(--line);
+  }
+  .cheat-item:last-child{border-bottom:none;}
+  .cheat-item::before{
+    content:counter(cheat);
+    font-family:"IBM Plex Mono"; font-weight:600; color:#fff; background:var(--accent);
+    width:26px;height:26px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center; font-size:12.5px; flex:none;
+  }
+  .cheat-q{font-weight:600; margin-bottom:3px;}
+  .cheat-a{font-size:14.4px; color:var(--muted);}
+
+  .open-q{
+    background:var(--warn-soft); border:1px solid #EAC4B7; border-left:3px solid var(--warn);
+    border-radius:var(--radius); padding:16px 18px; margin-bottom:12px;
+  }
+  .open-q .n{ font-family:"IBM Plex Mono"; color:var(--warn); font-weight:600; font-size:12.5px;}
+  .open-q p{margin:6px 0 0;}
+
+  .footer{
+    max-width:var(--maxw); margin:0 auto; padding:40px 40px 80px;
+    color:var(--muted); font-size:13px; font-family:"IBM Plex Mono";
+  }
+
+  /* subtle badges used in hero legend for row-of-three icons */
+  .er-diagram{
+    display:flex; flex-wrap:wrap; gap:10px; margin-top:26px;
+  }
+  .er-node{
+    font-family:"IBM Plex Mono"; font-size:12px;
+    border:1px solid var(--line); background:var(--panel);
+    border-radius:8px; padding:8px 12px; color:var(--muted);
+  }
+  .er-node b{color:var(--accent-ink);}
+  .er-arrow{ align-self:center; color:#A9B4AB; font-size:14px;}
+
+  ::selection{ background:#CDE6D9; }
+
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ================= SIDEBAR : schema tree navigation ================= -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="db-icon">SF</div>
+      <h1>successfactors.db</h1>
+      <p>17 tables · day 1 of 4</p>
+    </div>
+
+    <div class="tree-label">Orientation</div>
+    <nav>
+      <a href="#s1"><span class="n">01</span> Session Context</a>
+      <a href="#s2"><span class="n">02</span> Core Mental Model</a>
+      <a href="#s3"><span class="n">03</span> Navigation Basics</a>
+    </nav>
+
+    <div class="tree-label">Schema &amp; Data</div>
+    <nav>
+      <a href="#s4"><span class="n">04</span> Entities — Deep Dive</a>
+      <a href="#s5"><span class="n">05</span> Picklists</a>
+      <a href="#s6"><span class="n">06</span> Config Object Def vs Manage Data</a>
+      <a href="#s7"><span class="n">07</span> Three Main Screens</a>
+    </nav>
+
+    <div class="tree-label">Architecture &amp; History</div>
+    <nav>
+      <a href="#s8"><span class="n">08</span> History of SF</a>
+      <a href="#s9"><span class="n">09</span> Three Entity Categories</a>
+    </nav>
+
+    <div class="tree-label">Employee Lifecycle</div>
+    <nav>
+      <a href="#s10"><span class="n">10</span> Hiring Walkthrough</a>
+      <a href="#s11"><span class="n">11</span> Person vs Employment vs Position</a>
+      <a href="#s12"><span class="n">12</span> Effective Dating ★</a>
+    </nav>
+
+    <div class="tree-label">Environment &amp; Access</div>
+    <nav>
+      <a href="#s13"><span class="n">13</span> Three-System Landscape</a>
+      <a href="#s14"><span class="n">14</span> Ways to Interact with Data</a>
+    </nav>
+
+    <div class="tree-label">Reference</div>
+    <nav>
+      <a href="#s15"><span class="n">15</span> Full Q&amp;A</a>
+      <a href="#s16"><span class="n">16</span> Interview Cheat-Sheet</a>
+      <a href="#s17"><span class="n">17</span> Open Questions</a>
+    </nav>
+  </aside>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="content">
+
+    <header class="hero">
+      <div class="hero-inner">
+        <div class="eyebrow"><span class="dot"></span> Training call · Thu 2 Jul, 5:01 PM · Trainer: Amogh Krishna</div>
+        <h1>Forget the word "SuccessFactors." <br>It's a database.</h1>
+        <p class="sub">Complete reference notes from Day 1 of a 4-part SuccessFactors onboarding series — covering entities, picklists, and effective dating — with every concept explained three ways: what it is, why it matters in the real world, and how to say it out loud in an interview.</p>
+        <div class="legend">
+          <div class="legend-item"><span class="sw sw-notes"></span> What it is</div>
+          <div class="legend-item"><span class="sw sw-real"></span> Real-world context</div>
+          <div class="legend-item"><span class="sw sw-interview"></span> Interview answer</div>
+        </div>
+        <div class="er-diagram">
+          <div class="er-node">Database</div>
+          <div class="er-arrow">→</div>
+          <div class="er-node"><b>Entity</b> (table)</div>
+          <div class="er-arrow">→</div>
+          <div class="er-node"><b>Field</b> (column)</div>
+          <div class="er-arrow">→</div>
+          <div class="er-node"><b>Picklist</b> (code↔label)</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="section-wrap">
+
+      <!-- ============ SECTION 1 ============ -->
+      <section class="topic" id="s1">
+        <div class="topic-head"><span class="topic-num">01</span><h2>Session Context &amp; Housekeeping</h2></div>
+        <div class="panel panel-notes">
+          <div class="panel-label">🧠 What it is</div>
+          <ul>
+            <li>Attendees: Tejaswini Matti, Pritish Majumdar, Gouransh Agarwal, Harsh Raj, Ishita Agarwal, Aditi Sable, Ayush Jha, Nitish Mehta — Vivek KC joined near the end.</li>
+            <li>Amogh confirmed everyone could log in with the shared credentials before starting.</li>
+            <li>Stated goal: overview of what SuccessFactors is + how it works, as <b>Day 1 of a 4-day series</b>.</li>
+            <li>Topics announced up front: <b>Entities, Picklists, Effective Dating.</b></li>
+            <li>Scope: everything covered is limited to the <b>Employee Central (EC)</b> module — not payroll, not time management, not other modules.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ============ SECTION 2 ============ -->
+      <section class="topic" id="s2">
+        <div class="topic-head"><span class="topic-num">02</span><h2>The Core Mental Model — "SF is Just a Database"</h2></div>
+
+        <div class="panel panel-notes">
+          <div class="panel-label">🧠 What it is</div>
+          <p>Forget the branded name "SuccessFactors" — mentally replace it with <b>"a big structured database."</b></p>
+          <table>
+            <tr><th>Database term</th><th>SF term</th></tr>
+            <tr><td>Database</td><td>SuccessFactors</td></tr>
+            <tr><td>Table</td><td><b>Entity</b></td></tr>
+            <tr><td>Columns in a table</td><td><b>Fields</b></td></tr>
+          </table>
+          <p><b>Excel analogy used in training:</b> think of a workbook with multiple tabs — one for personal employee info, one for employment info, one for departments. Each tab = one entity; each column in that tab = one field.</p>
+        </div>
+
+        <div class="panel panel-real">
+          <div class="panel-label">🏢 Real-world context</div>
+          <p>Every enterprise HR/ERP system (Workday, SAP SuccessFactors, Oracle HCM) is fundamentally a relational data model wearing a UI. Once you strip away the branding, you're dealing with tables (entities), records (rows), and fields (columns), connected by keys (like Person ID). This mental model is what lets a consultant move between different HRIS platforms — concepts transfer even when terminology changes.</p>
+        </div>
+
+        <div class="panel panel-interview">
+          <button class="copy-btn" data-copy="q2">Copy</button>
+          <div class="panel-label">🎤 Interview answer</div>
+          <blockquote id="q2">At its core, I think of SuccessFactors as a giant structured database. What SF calls an "entity" is really just a table, and what it calls a "field" is a column in that table. So instead of memorizing SF as this opaque HR tool, I approach it the same way I'd approach any relational database — understand the tables, understand the relationships between them (usually via a Person ID or similar key), and the rest follows.</blockquote>
+        </div>
+      </section>
+
+      <!-- ============ SECTION 3 ============ -->
+      <section class="topic" id="s3">
+        <div class="topic-head"><span class="topic-num">03</span><h2>Navigation Basics</h2></div>
+
+        <div class="panel panel-notes">
+          <div class="panel-label">🧠 What it is</div>
+          <p>The <b>"Search for actions or people"</b> bar at the top of every screen is the universal navigation tool — type an action name (e.g. "configure object definition") or a person's name and it takes you there directly.</p>
+        </div>
+
+        <div class="panel panel-real">
+          <div class="panel-label">🏢 Real-world context</div>
+          <p>Enterprise systems like SF have hundreds of admin screens buried in deep menu trees. Nobody memorizes the menu path — everybody uses the global search/action bar. This is standard across SAP products generally (also true in SAP ERP / Fiori launchpad search).</p>
+        </div>
+
+        <div class="panel panel-interview">
+          <button class="copy-btn" data-copy="q3">Copy</button>
+          <div class="panel-label">🎤 Interview answer</div>
+          <blockquote id="q3">SuccessFactors has a global action search bar — similar to a command palette — that lets you jump to any config screen or employee record by typing keywords, rather than navigating deep menu trees. It's the fastest way to move around the admin side of the system.</blockquote>
+        </div>
+      </section>
+
+      <!-- ============ SECTION 4 : ENTITIES ============ -->
+      <section class="topic" id="s4">
+        <div class="topic-head"><span class="topic-num">04</span><h2>Entities — Deep Dive</h2></div>
+
+        <div class="panel panel-notes">
+          <div class="panel-label">🧠 What it is</div>
+          <p>Entities = tables. Configured via <b>Configure Object Definition</b>. Demo entity: <span class="db-id">Department</span>. Full field list as shown live:</p>
+
+          <table class="field-table">
+            <tr><th>Field name</th><th>DB field name</th><th>Max length</th><th>Type</th></tr>
+            <tr><td>effectiveStartDate</td><td>effectiveStartDate</td><td>10</td><td><span class="tag type">Date</span></td></tr>
+            <tr><td>mdfSystemExternalUserVisibility</td><td>externalUserVisibility</td><td>1</td><td><span class="tag type">Enum</span></td></tr>
+            <tr><td>entityUUID</td><td>entityId</td><td>255</td><td><span class="tag type">String</span></td></tr>
+            <tr><td>mdfSystemRecordId</td><td>recordId</td><td>255</td><td><span class="tag type">String</span></td></tr>
+            <tr><td>mdfSystemObjectType</td><td>objectType</td><td>255</td><td><span class="tag type">String</span></td></tr>
+            <tr><td>mdfSystemProxyUser</td><td>proxyUser</td><td>255</td><td><span class="tag type">String</span></td></tr>
+            <tr><td>mdfSystemRecordStatus</td><td>recordStatusStr</td><td>255</td><td><span class="tag type">Enum</span></td></tr>
+            <tr><td>mdfSystemTransactionSequence</td><td>transactionSequence</td><td>255</td><td><span class="tag type">Number</span></td></tr>
+            <tr><td>mdfSystemVersionId</td><td>versionId</td><td>255</td><td><span class="tag type">Number</span></td></tr>
+            <tr><td>externalCode</td><td>externalCode</td><td>32</td><td><span class="tag type">String</span></td></tr>
+            <tr><td>name</td><td>externalName</td><td>50</td><td><span class="tag type">Translatable</span></td></tr>
+            <tr><td>description</td><td>sfFields.sfField1</td><td>128</td><td><span class="tag type">Translatable</span></td></tr>
+            <tr><td>effectiveStatus</td><td>effectiveStatusStr</td><td>255</td><td><span class="tag type">Enum</span></td></tr>
+            <tr><td>effectiveEndDate</td><td>effectiveEndDate</td><td>10</td><td><span class="tag type">Date</span></td></tr>
+            <tr><td>parentDepartment</td><td>sfFields.sfField3</td><td>38</td><td><span class="tag type">Generic Object</span></td></tr>
+            <tr><td>costCenter</td><td>sfFields.sfField4</td><td>38</td><td><span class="tag type">Generic Object</span></td></tr>
+            <tr><td>createdDate</td><td>createdDate</td><td>35</td><td><span class="tag type">DateTime</span></td></tr>
+            <tr><td>createdBy</td><td>createdBy</td><td>100</td><td><span class="tag type">User</span></td></tr>
+            <tr><td>lastModifiedDate</td><td>lastModifiedDate</td><td>35</td><td><span class="tag type">DateTime</span></td></tr>
+            <tr><td>lastModifiedBy</td><td>lastModifiedBy</td><td>100</td><td><span class="tag type">User</span></td></tr>
+            <tr><td>rowId</td><td>id</td><td>255</td><td><span class="tag type">Number</span></td></tr>
+            <tr><td>internalId</td><td>internalCode</td><td>255</td><td><span class="tag type">Number</span></td></tr>
+            <tr><td>mdfSystemOptimisticLockId</td><td>optimisticLockId</td><td>255</td><td><span class="tag type">Number</span></td></tr>
+            <tr><td>mdfSystemOptimisticLockUUID</td><td>optimisticLockUUID</td><td>255</td><td><span class="tag type">String</span></td></tr>
+            <tr><td>autoCreated</td><td>sfFields.sfField5</td><td>5</td><td><span class="tag type">Boolean</span></td></tr>
+            <tr><td>headOfUnit</td><td>sfFields.sfField2</td><td>100</td><td><span class="tag type">User</span></td></tr>
+            <tr><td>cust_leadingPosition</td><td>customFields.customField1</td><td>38</td><td><span class="tag custom">Generic Object · custom</span></td></tr>
+            <tr><td>cust_leadingPosition2</td><td>customFields.customField5</td><td>38</td><td><span class="tag custom">Generic Object · custom</span></td></tr>
+            <tr><td>cust_Ansprechpartner</td><td>customFields.customField2</td><td>128</td><td><span class="tag custom">String · custom</span></td></tr>
+            <tr><td>entityOID</td><td>sfFields.sfField6</td><td>128</td><td><span class="tag type">String</span></td></tr>
+            <tr><td>cust_company</td><td>customFields.customField4</td><td>38</td><td><span class="tag custom">Generic Object · custom</span></td></tr>
+            <tr><td>cust_mdgen_autosync_value</td><td>customFields.customField6</td><td>5</td><td><span class="tag custom">Boolean · custom</span></td></tr>
+          </table>
+
+          <p><b>Department header metadata:</b> Code = Department · Effective Dating = Basic · API Visibility = Editable · Status = Active · Label = Department · API Sub Version = V1.1 · Pending Data = Yes · Todo Category = Generic Object Change Requests · Object Category = Non-User Transactional.</p>
+          <p>Also has <b>Associations</b> (e.g. <code class="inline">cust_toDivision</code> → One To Many → Division; <code class="inline">cust_toLegalEntity</code> → One To Many → Legal Entity), plus <b>Searchable Fields</b> and <b>Business Key Fields</b> sections.</p>
+          <div class="callout"><b>Rule:</b>&nbsp; anything prefixed <code class="inline">cust_</code> = custom, built specifically for that company — not a default SF item.</div>
+          <div class="callout" style="margin-top:8px;"><b>Customization principle:</b>&nbsp; you can add brand-new fields to any entity — this is exactly why every SF customer's system looks different from every other's.</div>
+        </div>
+
+        <div class="panel panel-real">
+          <div class="panel-label">🏢 Real-world context</div>
+          <p>This is the single most important reason consultants get "surprised" moving between customer systems: <b>the schema itself is a variable, not a constant.</b> Two companies both running SuccessFactors can have completely different Department entities — different custom fields, different required/optional settings, different associations. You cannot assume a field exists just because you saw it at a previous client.</p>
+        </div>
+
+        <div class="panel panel-interview">
+          <button class="copy-btn" data-copy="q4">Copy</button>
+          <div class="panel-label">🎤 Interview answer</div>
+          <blockquote id="q4">In SuccessFactors, entities are configured through "Configure Object Definitions," which is essentially the schema editor — you define field names, data types, max lengths, and whether a field is required. What makes SF particularly tricky compared to a fixed-schema system is that every customer can extend or modify these definitions, so no two SF instances are guaranteed to look alike. Any field or entity prefixed with cust_ is a dead giveaway that it was custom-built for that specific client, versus being a standard delivered SF object.</blockquote>
+        </div>
+      </section>
+
+      <!-- ============ SECTION 5 : PICKLISTS ============ -->
+      <section class="topic" id="s5">
+        <div class="topic-head"><span class="topic-num">05</span><h2>Picklists</h2></div>
+
+        <div class="panel panel-notes">
+          <div class="panel-label">🧠 What it is</div>
+          <p>A <b>picklist</b> = a field type restricted to a fixed, predefined list of values (a dropdown) — no free text. <b>Analogy:</b> booking a flight — you select a real country from a list; you can't type "Wakanda."</p>
+          <p><b>The critical twist:</b> the UI shows a <b>label</b>, SF stores a <b>code</b>.</p>
+          <table>
+            <tr><th>You see</th><th>SF stores</th></tr>
+            <tr><td>India</td><td><code class="inline">IN</code></td></tr>
+            <tr><td>Engineering</td><td><code class="inline">1001</code></td></tr>
+            <tr><td>Active</td><td><code class="inline">A</code></td></tr>
+          </table>
+          <p>This matters for <b>API/data work</b>: querying SF programmatically typically returns the raw code/Option ID, not the label. You separately look up the code in its picklist to translate it into something human-readable.</p>
+
+          <p style="margin-top:18px;"><b>Picklist Center</b> (screen listing all picklists):</p>
+          <ul>
+            <li><b>609 total picklists</b> in the system at time of demo (as of Jul 2, 2026).</li>
+            <li>Sample codes seen: <code class="inline">ACADEMICDEGREE_ARE</code>, <code class="inline">ACADEMIC_TITLE</code>, <code class="inline">ADD_TIME_ID</code> ("Additional Time ID"), <code class="inline">BLOODGROUP</code>, <code class="inline">CAR_BRANDS</code>, <code class="inline">CAR_MODELS</code> (Parent Picklist = Car Brands), <code class="inline">CASTE_IND</code>, <code class="inline">CENSUSCODE_USA</code>.</li>
+            <li>Searched "country" → 5 results: <code class="inline">ComplianceCountry</code>, <code class="inline">ISOCountryList</code>, <code class="inline">country</code>, <code class="inline">csfCountry</code>, <code class="inline">postingCountry</code>.</li>
+          </ul>
+
+          <p>Opened the <code class="inline">country</code> picklist → <b>315 values</b>:</p>
+          <table>
+            <tr><th>External code</th><th>Label</th><th>Status</th></tr>
+            <tr><td>BHS</td><td>Bahamas</td><td>Active</td></tr>
+            <tr><td>BEL</td><td>Belgium</td><td>Active</td></tr>
+            <tr><td>BMU</td><td>Bermuda</td><td>Active</td></tr>
+            <tr><td>BRA</td><td>Brazil</td><td>Active</td></tr>
+            <tr><td>CAN</td><td>Canada</td><td>Active</td></tr>
+            <tr><td>CHL</td><td>Chile</td><td>Active</td></tr>
+            <tr><td>CHN</td><td>China</td><td>Active</td></tr>
+            <tr><td>COL</td><td>Colombia</td><td>Active</td></tr>
+            <tr><td>CRI</td><td>Costa Rica</td><td>Active</td></tr>
+            <tr><td>HRV</td><td>Croatia</td><td>Active</td></tr>
+            <tr><td>CYP</td><td>Cyprus</td><td>Active</td></tr>
+            <tr><td>CZE</td><td>Czech Republic</td><td>Active</td></tr>
+          </table>
+
+          <p>Also searched <code class="inline">ChangeReason1</code> → 1 result (Active, eff. Jan 1, 1900). Opened an individual picklist <b>value</b> for editing — fields visible: External Code (<code class="inline">newPosition</code>), Label (<code class="inline">New Position</code>), Status (Active), Non-unique External Code, R Value, Min/Max value, Value, <b>Option ID</b> (<code class="inline">672,908</code>), Last Modified Date/By.</p>
+
+          <p style="margin-top:18px;"><b>How picklists connect to entities:</b> within Configure Object Definition, a field can be typed as <b>"Picklist"</b> — e.g. <code class="inline">changeReason</code> (linked to picklist <code class="inline">ChangeReason1</code>), <code class="inline">jobLevel</code>, <code class="inline">employeeClass</code>, <code class="inline">regularTemporary</code>. When picklist-typed, you can only choose values that already exist in that picklist — new options must be created first.</p>
+        </div>
+
+        <div class="panel panel-real">
+          <div class="panel-label">🏢 Real-world context</div>
+          <p>This code-vs-label distinction is <b>the #1 source of confusion for anyone new to SF data/reporting.</b> If you pull a report or hit an OData API and see <code class="inline">1001</code> instead of "Engineering," it's not a bug — it's the design. Anyone doing integrations, reporting, or data migration into/out of SF must build a <b>translation/lookup layer</b> against the Picklist Center to convert codes to labels (and vice versa) for anything human-facing.</p>
+        </div>
+
+        <div class="panel panel-interview">
+          <button class="copy-btn" data-copy="q5">Copy</button>
+          <div class="panel-label">🎤 Interview answer</div>
+          <blockquote id="q5">A picklist in SuccessFactors is a dropdown field backed by a predefined list of values — similar to an enum. The important nuance is that what a user sees on screen is a label, but what's actually stored and returned via the API is a code — for example, the UI shows "India," but the underlying value is "IN," or a job classification like "Engineering" might be stored as the numeric code "1001." This is critical for integration and reporting work: if you're pulling data via OData APIs, you'll get back these raw codes, and you need to cross-reference the Picklist Center to translate them into meaningful labels. I'd flag this early in any data project because it directly affects how you design your ETL/mapping logic.</blockquote>
+        </div>
+      </section>
+
+      <!-- ============ SECTION 6 ============ -->
+      <section class="topic" id="s6">
+        <div class="topic-head"><span class="topic-num">06</span><h2>Configure Object Definition vs. Manage Data</h2></div>
+
+        <div class="panel panel-notes">
+          <div class="panel-label">🧠 What it is</div>
+          <p>Two tightly linked screens:</p>
+          <ul>
+            <li><b>Configure Object Definition</b> = defines the metadata/schema of an entity (what fields exist, their types, requiredness).</li>
+            <li><b>Manage Data</b> = where you insert/view actual records for that entity, using the schema defined above.</li>
+          </ul>
+          <p>Demonstrated on the Department entity — its schema directly determines what fields appear when creating/viewing a Department record in Manage Data.</p>
+        </div>
+
+        <div class="panel panel-real">
+          <div class="panel-label">🏢 Real-world context</div>
+          <p>This is the classic <b>schema vs. data</b> separation, same as <code class="inline">CREATE TABLE</code> vs. <code class="inline">INSERT INTO</code> in SQL. Admins/consultants use Configure Object Definition when a business requirement changes (e.g. "we need to track a new attribute on Department"), and Manage Data for day-to-day operational data entry/maintenance.</p>
+        </div>
+
+        <div class="panel panel-interview">
+          <button class="copy-btn" data-copy="q6">Copy</button>
+          <div class="panel-label">🎤 Interview answer</div>
+          <blockquote id="q6">These two screens map directly to the schema-vs-data distinction in a database. Configure Object Definition is where you define an entity's structure — like a CREATE TABLE statement — while Manage Data is where you populate or edit actual records against that structure — like INSERT / UPDATE. If a client asks for a new custom attribute on, say, the Department object, that change happens in Configure Object Definition; day-to-day data entry happens in Manage Data.</blockquote>
+        </div>
+      </section>
+
+      <!-- ============ SECTION 7 ============ -->
+      <section class="topic" id="s7">
+        <div class="topic-head"><span class="topic-num">07</span><h2>The Three Main Screens (EC Recap)</h2></div>
+
+        <div class="panel panel-notes">
+          <div class="panel-label">🧠 What it is</div>
+          <ol>
+            <li><b>Configure Object Definition</b> — entity schema/definition</li>
+            <li><b>Manage Data</b> — home for entities/master data (Departments, Locations, Cost Centers)</li>
+            <li><b>Picklist Center</b> — all picklists + code-to-label mappings</li>
+          </ol>
+        </div>
+
+        <div class="panel panel-real">
+          <div class="panel-label">🏢 Real-world context</div>
+          <p>For anyone new to an SF project, these three screens are the "home base" — almost every configuration or data question routes back to one of them.</p>
+        </div>
+
+        <div class="panel panel-interview">
+          <button class="copy-btn" data-copy="q7">Copy</button>
+          <div class="panel-label">🎤 Interview answer</div>
+          <blockquote id="q7">If I had to name the three screens I'd return to constantly on any SF Employee Central project, it'd be Configure Object Definition for schema, Manage Data for master data and records, and Picklist Center for decoding dropdown values. Everything else builds on top of these three.</blockquote>
+        </div>
+      </section>
+
+      <!-- ============ SECTION 8 ============ -->
+      <section class="topic" id="s8">
+        <div class="topic-head"><span class="topic-num">08</span><h2>History of SuccessFactors — Why It Looks Inconsistent</h2></div>
+
+        <div class="panel panel-notes">
+          <div class="panel-label">🧠 What it is</div>
+          <ul>
+            <li>SuccessFactors was <b>acquired by SAP in 2012</b>.</li>
+            <li><b>Pre-2012 model:</b> configuration changes required downloading an XML file, manually hand-editing field definitions (name, data type, max characters), and re-uploading it — described as the "backbone" of the system back then, and very error-prone.</li>
+            <li><b>Post-2012 evolution:</b> SAP gradually migrated entities to the <b>MDF (Metadata Framework)</b>, allowing configuration directly in the UI — no XML round-trip. This is what current SF systems run on for newer objects.</li>
+            <li><b>Consequence:</b> the migration was gradual and incomplete, so some entities behave differently from others — some fully modernized (MDF), some retain legacy structure — purely due to when/how they were built. This explains the "misalignments" you'll encounter.</li>
+          </ul>
+        </div>
+
+        <div class="panel panel-real">
+          <div class="panel-label">🏢 Real-world context</div>
+          <p>Nearly every 15+ year old enterprise SaaS product has this exact story: legacy architecture co-existing with a modernized layer, because you can't break backward compatibility for thousands of existing customers overnight. Knowing this history is genuinely useful in interviews/on the job because it explains why certain SF objects feel "special" or harder to extend than others — it's not arbitrary, it's historical debt.</p>
+        </div>
+
+        <div class="panel panel-interview">
+          <button class="copy-btn" data-copy="q8">Copy</button>
+          <div class="panel-label">🎤 Interview answer</div>
+          <blockquote id="q8">SuccessFactors was acquired by SAP in 2012, and before that, configuration changes were done through XML file uploads — you'd download an XML, manually define fields, and re-upload it. Since the acquisition, SAP has been migrating entities to a metadata framework (MDF) that supports UI-based configuration instead. That migration happened gradually and is still not 100% complete across all entities, which is exactly why some objects — particularly the older "Core EC" entities — behave differently or live in different configuration screens compared to newer MDF-based objects. Understanding this history helps explain a lot of the inconsistencies you run into rather than assuming they're bugs.</blockquote>
+        </div>
+      </section>
+
+      <!-- ============ SECTION 9 ============ -->
+      <section class="topic" id="s9">
+        <div class="topic-head"><span class="topic-num">09</span><h2>Three Entity Categories</h2></div>
+
+        <div class="panel panel-notes">
+          <div class="panel-label">🧠 What it is</div>
+          <table>
+            <tr><th>#</th><th>Category</th><th>Examples</th><th>Description</th></tr>
+            <tr><td>1</td><td><b>Core EC Entities</b></td><td><code class="inline">PerPerson</code>, <code class="inline">PerPersonal</code>, <code class="inline">EmpJob</code>, <code class="inline">EmpEmployment</code></td><td>Baked in from day one; backbone of Employee Central; universal &amp; full-featured.</td></tr>
+            <tr><td>2</td><td><b>Foundation Objects</b></td><td>Department, Location, Cost Center</td><td>Migrated to MDF; essential for a company to function (can't hire without a department/location).</td></tr>
+            <tr><td>3</td><td><b>Generic / MDF Objects</b></td><td>Fully custom entities</td><td>Built entirely by the company; always prefixed <code class="inline">cust_</code> in the API.</td></tr>
+          </table>
+          <div class="callout"><b>Custom identifier rule:</b>&nbsp; anything starting with <code class="inline">CUST</code>/<code class="inline">cust_</code> = custom to that company. Anything not starting with <code class="inline">CUST</code> = a default/system SF entity or field (though default entities can still have custom fields added).</div>
+          <p style="margin-top:14px;"><b>Why the split exists</b> (expanded later in Q&amp;A): not a deliberate design choice so much as historical accumulation — SAP could only translate/unify what was feasible without breaking existing customer configurations; whatever couldn't be translated stayed in its original place. This is why Core EC entities (like Position, PerPerson) are configured/queried in a <b>different location</b> than Foundation/Generic objects, even though conceptually they feel similar.</p>
+        </div>
+
+        <div class="panel panel-real">
+          <div class="panel-label">🏢 Real-world context</div>
+          <p>This categorization directly affects <b>how you query data via OData</b> — Core EC entities and MDF/Generic entities are frequently accessed through different API endpoints/patterns, and knowing which bucket an entity falls into tells you which approach to use before you even start building an integration.</p>
+        </div>
+
+        <div class="panel panel-interview">
+          <button class="copy-btn" data-copy="q9">Copy</button>
+          <div class="panel-label">🎤 Interview answer</div>
+          <blockquote id="q9">SF entities fall into three categories. First, Core EC entities — like PerPerson, PerPersonal, EmpJob, EmpEmployment — these are foundational, built into the product from the start, and universal across all SF customers. Second, Foundation Objects — Department, Location, Cost Center — things a company literally can't operate without, migrated onto the MDF framework. Third, Generic/MDF Objects — fully custom entities a company builds themselves, always prefixed cust_. This matters practically because Core EC entities are configured and queried differently — often through separate API endpoints — compared to Foundation and Generic objects. It comes down to SAP's incremental migration history rather than a clean architectural decision.</blockquote>
+        </div>
+      </section>
+
+      <!-- ============ SECTION 10 ============ -->
+      <section class="topic" id="s10">
+        <div class="topic-head"><span class="topic-num">10</span><h2>Hiring an Employee — Full Walkthrough</h2></div>
+
+        <div class="panel panel-notes">
+          <div class="panel-label">🧠 What it is</div>
+          <ul>
+            <li>Demoed via <b>Add New Employee</b>.</li>
+            <li><b>Required vs optional fields are fully customizable per company</b> — asterisks can be added/removed, and fields (e.g. "Middle Name") can even be deleted from the form entirely.</li>
+            <li><b>Company</b> field — analogous to a "small division" of the org; different customers define "company" differently (e.g. separate companies per country). Demo used the <b>1143</b> system's demo company (Company ID: <code class="inline">SFCPART001143</code>).</li>
+            <li><b>Event Reason</b> field — captures why the hire is happening (new hire vs. international transfer, etc). Demo used "hiring."</li>
+            <li><b>Manual hire took ~3 minutes</b> for one employee — Amogh flagged this as a real scaling pain point: hiring ~600 people manually would be extremely labor-intensive, noting <i>"this is something we solve in our solution"</i> (automation/tooling explored later, not in this session).</li>
+            <li>Resulting demo employee: <b>Pragya Raj</b>. Every employee has a <b>Person ID</b> shown on their profile — the key that ties all their fragmented entity records together (PerPersonal, EmpJob, etc. all share this same ID for one person).</li>
+          </ul>
+        </div>
+
+        <div class="panel panel-real">
+          <div class="panel-label">🏢 Real-world context</div>
+          <p>This is exactly the kind of pain point HR-tech consulting/implementation firms build tooling around — bulk hiring via APIs/data loads instead of manual UI entry is a standard ask on any real project (e.g. mass onboarding during an acquisition, seasonal hiring). Knowing the manual process cold is what lets you identify where automation adds value.</p>
+        </div>
+
+        <div class="panel panel-interview">
+          <button class="copy-btn" data-copy="q10">Copy</button>
+          <div class="panel-label">🎤 Interview answer</div>
+          <blockquote id="q10">Adding an employee in SF touches multiple entities behind the scenes, even though it feels like one form. Required fields are fully configurable per client — nothing is hard-coded — so what's mandatory at one company could be optional or even removed at another. Every hired employee gets a Person ID, which is the key linking their scattered records (personal info, job info, employment info) back together as one person. Doing this manually through the UI is fine for one-off hires, but doesn't scale — if a client needs to onboard hundreds of employees, say during an acquisition, you'd want to use OData APIs or a bulk data load process instead of the UI.</blockquote>
+        </div>
+      </section>
+
+      <!-- ============ SECTION 11 ============ -->
+      <section class="topic" id="s11">
+        <div class="topic-head"><span class="topic-num">11</span><h2>Person vs. Employment vs. Position</h2></div>
+
+        <div class="panel panel-notes">
+          <div class="panel-label">🧠 What it is</div>
+          <table>
+            <tr><th>Concept</th><th>Entity</th><th>Captures</th></tr>
+            <tr><td><b>Person Record</b></td><td><code class="inline">PerPerson</code> / <code class="inline">PerPersonal</code></td><td>Who someone is — pure PII: name, DOB, country of birth. Independent of any job/company relationship.</td></tr>
+            <tr><td><b>Employment Record</b></td><td><code class="inline">EmpEmployment</code></td><td>Which contract ties the person to the company.</td></tr>
+            <tr><td><b>Job Information</b></td><td><code class="inline">EmpJob</code></td><td>What role — position, pay grade, regular/temporary status, working hours.</td></tr>
+            <tr><td><b>Position</b></td><td>—</td><td>A "chair" in the org — exists whether occupied or not (vacant vs. filled). Tied to the company/org side, not the person.</td></tr>
+          </table>
+
+          <p><b>Live example:</b> Linda Simpson occupies the <b>President (90000001)</b> position, under Corporate Demo (CORP) business unit → Executive Office (EXEC) division → Department 5000140 → Boston (10000-0001) location. Role: CEO, 2 Direct Reports, HR Manager relationship to Eric Schwab. Original Start Date &amp; Seniority Start Date: Jan 1, 2017. Contingent Worker: No.</p>
+
+          <div class="callout"><b>Important:</b>&nbsp; the on-screen label ≠ the underlying entity name. "Personal Information" (UI) → <code class="inline">PerPersonal</code>; "Biographical Information" (UI) → <code class="inline">PerPerson</code>; "Job Information" (UI) → <code class="inline">EmpJob</code>; "Employment Information" (UI) → <code class="inline">EmpEmployment</code>.</div>
+        </div>
+
+        <div class="panel panel-real">
+          <div class="panel-label">🏢 Real-world context</div>
+          <p>This person/employment/position split is exactly how most mature HRIS systems model workforce data (also true in Workday, Oracle HCM), because it needs to support scenarios like: rehiring a former employee (person record persists, employment record is new), contractors moving between assignments, and — critically — <b>succession planning and org design</b>, which fundamentally require positions to exist independently of whoever currently fills them (you plan the org chart, then decide who goes where).</p>
+        </div>
+
+        <div class="panel panel-interview">
+          <button class="copy-btn" data-copy="q11">Copy</button>
+          <div class="panel-label">🎤 Interview answer</div>
+          <blockquote id="q11">SF deliberately separates three things people often conflate. The person — biographical/personal data — is who someone is, independent of any job. Employment is the contract tying that person to the company. Job information is the specific role details — pay grade, hours, current position. And Position is a standalone concept — think of it like a chair in an org chart that exists whether or not anyone is sitting in it; it can be vacant or filled. This matters practically for succession planning, where you need to model the org structure independently of who currently holds each role, or for rehires, where the person record can persist even when the employment record is brand new. I'd also flag that the label you see on screen doesn't always match the underlying entity name — "Job Information" on the UI is the EmpJob entity — so in integration work you always confirm the actual technical entity name rather than assuming from the UI label.</blockquote>
+        </div>
+      </section>
+
+      <!-- ============ SECTION 12 : EFFECTIVE DATING ============ -->
+      <section class="topic" id="s12">
+        <div class="topic-head"><span class="topic-num">12 ★</span><h2>Effective Dating — The Big One</h2></div>
+
+        <div class="panel panel-notes">
+          <div class="panel-label">🧠 What it is — the single most distinctive concept vs. a plain database</div>
+          <ul>
+            <li><b>Normal database:</b> update a field → old value overwritten and lost.</li>
+            <li><b>SF, for effective-dated entities:</b> you never overwrite. You insert a new record with an effective start date. The system preserves the entire history, and new changes layer "on top of" that history — nothing is ever erased.</li>
+          </ul>
+
+          <p style="margin-top:14px;"><b>Live demo:</b></p>
+          <ul>
+            <li>Went to <b>Manage Data → Position</b>, selected an existing position.</li>
+            <li>Scenario: the position's Division needs to change (divisions merging).</li>
+            <li>Action: <b>insert a new record</b> (not edit in place) → prompted for an effective start date, ultimately set to <b>2nd of July</b> (current year) after a couple of self-corrections mid-demo.</li>
+            <li>Also updated the title to "Software Dev" as part of the same new record.</li>
+            <li><b>Result:</b> the record now shows the position's state <i>before</i> this date (old division/title) and <i>from</i> this date onward (new division/title) — both preserved.</li>
+          </ul>
+
+          <p style="margin-top:14px;"><b>Why it matters:</b> effective dating exists specifically because of downstream integrations — especially payroll. A mistake in effective-dating a change could directly cause an employee to be paid incorrectly, or have leave balances calculated wrong for a specific period. Point-in-time accuracy is non-negotiable for compliance and pay accuracy.</p>
+
+          <p><b>Not every entity is effective-dated</b> — identify one by a small <b>clock/time icon</b> next to the section on an employee's profile. Present → effective-dated (full history preserved). Absent → not effective-dated.</p>
+
+          <p><b>Deleting a newer record:</b> the system reverts to whichever record was previously active — confirmed live by deleting the new Position record and watching it revert.</p>
+
+          <p><b>Querying effective-dated data:</b> no query parameters → latest/current record only. With effective-dated query parameters (from/to date range) → all records within that window (full history for that period).</p>
+
+          <div class="callout">
+            <b>The Git analogy — confirmed explicitly by the trainer:</b>
+            <p style="margin:8px 0 0;"><i>Pritish: "Is it kind of like a version control that we have in Git?"</i><br>
+            <i>Amogh: "Yes... very true. It is exactly like version control, where you can see all the history of a particular record."</i><br>
+            <i>Pritish: "And we can actually go back if you want, like if some mistake was made while updating something?"</i><br>
+            <i>Amogh: "Yes, you can."</i></p>
+          </div>
+        </div>
+
+        <div class="panel panel-real">
+          <div class="panel-label">🏢 Real-world context</div>
+          <p>This is arguably <b>the single highest-value concept to understand deeply</b> for any SF role — data engineers, functional consultants, and integration developers all hit this constantly. Payroll runs, compliance audits, and historical reporting all depend on effective-dated history being intact and correctly dated. Getting an effective date wrong on a real client system isn't cosmetic — it can cause real payroll errors or compliance issues (wrong pay for a period, incorrect service-date calculations for benefits eligibility).</p>
+        </div>
+
+        <div class="panel panel-interview">
+          <button class="copy-btn" data-copy="q12">Copy</button>
+          <div class="panel-label">🎤 Interview answer</div>
+          <blockquote id="q12">Effective dating is what most clearly separates SuccessFactors from a plain relational database. In a typical database, updating a value overwrites it — the old value is gone. In SF, for entities marked as effective-dated, updates work differently: instead of overwriting, you insert a new record with an effective start date, and the system keeps the entire history — nothing is ever deleted. So a Position record might show its state before and after a division reorg, both preserved with their own date ranges. This is functionally very similar to version control in Git — you can view history, and if a mistake is made, you can delete the newest "commit" and the system automatically reverts to the previous active state. This matters a lot in practice because of downstream dependencies like payroll — if a job or pay change isn't effective-dated correctly, it can directly cause incorrect pay or leave calculations for a specific historical period, which becomes a compliance issue, not just a data issue. I'd also note not every entity is effective-dated — you can usually tell by a small clock icon next to that section in the UI — and when querying data via API, if you don't pass effective-date parameters you only get the latest record; passing a date range gets you the full history for that window.</blockquote>
+        </div>
+      </section>
+
+      <!-- ============ SECTION 13 ============ -->
+      <section class="topic" id="s13">
+        <div class="topic-head"><span class="topic-num">13</span><h2>The Three-System Landscape</h2></div>
+
+        <div class="panel panel-notes">
+          <div class="panel-label">🧠 What it is</div>
+          <p>Systems are told apart by their <b>Company ID</b>, visible in the "About SuccessFactors" version dialog.</p>
+          <table>
+            <tr><th>System</th><th>ID / details</th><th>Purpose</th></tr>
+            <tr>
+              <td><b>System 1 — "1143"</b></td>
+              <td><code class="inline">SFCPART001143</code><br>Release <code class="inline">2605p9e.20260616185845</code><br>UI: SAP Fiori · Edition: Enterprise · Admin: Next Gen Admin</td>
+              <td>Primary dev/test system — all development, testing, replicating customer scenarios. Default system for trainees.</td>
+            </tr>
+            <tr>
+              <td><b>System 2 — "T1"</b></td>
+              <td><code class="inline">integrtrgmT1</code><br>Release <code class="inline">2605.20260629113947</code></td>
+              <td>Secondary dev/test — fallback if 1143 isn't cooperating. Completely separate, unrelated instance.</td>
+            </tr>
+            <tr>
+              <td><b>System 3 — restricted</b></td>
+              <td>Name unclear in transcript (heard "GM D" / "GMD" — see open questions)</td>
+              <td><b>Off-limits</b> for dev/test — used only for sales/customer demos.</td>
+            </tr>
+          </table>
+
+          <p style="margin-top:14px;"><b>Why multiple systems exist</b> (after a couple of incorrect guesses from the group):</p>
+          <ul>
+            <li>Not about different clients — these are internal/licensed systems, not tied to any external customer. Customers have their own separate SF instances.</li>
+            <li>Not really a clean "demo vs dev" split either (initial guesses from the group).</li>
+            <li><b>Actual reason:</b> the team runs many projects/topics concurrently, and multiple systems let multiple people work simultaneously without interfering with each other's configuration work.</li>
+          </ul>
+          <p>All three systems are listed on a <b>Notion page</b> ("SAP SuccessFactors and users and systems"). Guidance given: primarily use 1143; use T1 as fallback; leave the third system alone entirely; be careful not to make heavy changes on 1143 since other configuration work is ongoing there; experimenting (e.g. hiring a test employee) is explicitly fine.</p>
+        </div>
+
+        <div class="panel panel-real">
+          <div class="panel-label">🏢 Real-world context</div>
+          <p>Maintaining multiple sandbox/dev environments so teams don't step on each other is standard practice in any enterprise software consultancy — the same pattern shows up as "dev / QA / UAT / prod" tiers on client-facing projects. Internally, firms also maintain their own licensed instances (separate from any client's actual tenant) purely for training, R&amp;D, and building reusable tools/accelerators.</p>
+        </div>
+
+        <div class="panel panel-interview">
+          <button class="copy-btn" data-copy="q13">Copy</button>
+          <div class="panel-label">🎤 Interview answer</div>
+          <blockquote id="q13">In this environment we maintain three separate SuccessFactors instances, distinguished by Company ID. The primary one is our main dev/test system, used for building and testing configurations or replicating customer scenarios. A second system acts as a fallback if the primary is being used for something else or isn't behaving as expected. A third is completely locked down and used only for sales demos — no development happens there. The reason for multiple systems isn't tied to specific clients — these are internally licensed instances for our own team's development and training — it's simply so multiple people can work concurrently on different configurations without interfering with each other's work, similar to how you'd maintain separate dev/QA/UAT environments on any enterprise implementation project.</blockquote>
+        </div>
+      </section>
+
+      <!-- ============ SECTION 14 ============ -->
+      <section class="topic" id="s14">
+        <div class="topic-head"><span class="topic-num">14</span><h2>Ways to Interact with SF Data</h2></div>
+
+        <div class="panel panel-notes">
+          <div class="panel-label">🧠 What it is</div>
+          <p>Raised via direct comparison to Workday (WQL, APIs, REST APIs, reports). SF's equivalents:</p>
+          <ol>
+            <li><b>UI</b> — the primary/default way; everything demoed this session used the UI.</li>
+            <li><b>OData APIs</b> — SF provides a large reference guide covering all available OData APIs and how to authenticate/use them. Anything doable via the UI is also doable via these APIs, returning the same underlying data (as raw codes, per the picklist discussion). Planned to be covered in more depth later (possibly "day 3," described as tentative).</li>
+            <li><b>Reports</b> — a built-in reporting module for extracting data, comparable to Workday's reporting capability.</li>
+          </ol>
+        </div>
+
+        <div class="panel panel-real">
+          <div class="panel-label">🏢 Real-world context</div>
+          <p>This maps almost 1:1 to how you'd interact with any enterprise HCM system: click-through UI for one-off changes, APIs for integrations/automation/bulk operations, and native reporting for business-facing analytics/extracts. Knowing all three exist — and when to use which — is a core competency for any HRIS consultant or integration engineer.</p>
+        </div>
+
+        <div class="panel panel-interview">
+          <button class="copy-btn" data-copy="q14">Copy</button>
+          <div class="panel-label">🎤 Interview answer</div>
+          <blockquote id="q14">SuccessFactors offers three main ways to interact with its data, similar to what I'd expect from any enterprise HCM platform. The UI is the default for manual, one-off changes. OData APIs are the primary way to interact programmatically — SF publishes a comprehensive reference guide covering authentication and every available endpoint, and effectively anything you can do in the UI, you can also do via these APIs. And there's a native reporting module for building extracts and dashboards without needing to write API calls. For integration or bulk-data work, OData APIs are what you'd reach for; for business users needing ad hoc extracts, it'd be the reporting module.</blockquote>
+        </div>
+      </section>
+
+      <!-- ============ SECTION 15 : Q&A ============ -->
+      <section class="topic" id="s15">
+        <div class="topic-head"><span class="topic-num">15</span><h2>Full Q&amp;A — Verbatim, Organized</h2></div>
+
+        <div class="panel panel-notes">
+          <div class="panel-label">🧠 Transcript record</div>
+
+          <div class="qa-item">
+            <div class="qa-q"><span class="who">Q1 · Pritish</span>"You mentioned that we were doing this on 1143, and we had another one which was T1. What do these actually mean?"</div>
+            <div class="qa-a">→ Answered in full in Section 13 (Three-System Landscape).</div>
+          </div>
+
+          <div class="qa-item">
+            <div class="qa-q"><span class="who">Q2 · Pritish</span>"Is [effective dating] kind of like a version control that we have in Git?"</div>
+            <div class="qa-a">→ <b>Amogh:</b> "Yes... very true. It is exactly like version control, where you can see all the history of a particular record. You got it right."<br>
+            <b>Follow-up (Pritish):</b> "And we can actually go back if you want, like if some mistake was made while updating something?"<br>
+            → <b>Amogh:</b> "Yes, you can." (demonstrated by deleting a newly-created position record and showing it reverted)</div>
+          </div>
+
+          <div class="qa-item">
+            <div class="qa-q"><span class="who">Q3 · Aditi</span>"What are the different ways using which we can interact with the entities and data in SuccessFactors? Because while working with Workday, we had WQL, then normal APIs, REST APIs, and reports."</div>
+            <div class="qa-a">→ Answered in full in Section 14 (Ways to Interact with SF Data).</div>
+          </div>
+
+          <div class="qa-item">
+            <div class="qa-q"><span class="who">Q4 · Ishita</span>"I will give the part of entity categories, but not very clear."</div>
+            <div class="qa-a">→ <b>Amogh's expanded answer:</b> described his own early confusion about why an entity like Position is configured/queried in a different place than something like Department, even though they feel conceptually similar. Root cause: SF was built gradually over many years, and not everything could be fully unified/migrated because existing customers depend on things working as they currently do — "whatever they could translate, they have done it. Whatever they could not, [it stayed as it was]." This is why Core EC entities (PerPerson, PerPersonal, EmpJob, Position, etc.) live in a different configuration location than Foundation/Generic MDF entities. No deeper design reason beyond historical/technical constraint.</div>
+          </div>
+
+          <div class="qa-item">
+            <div class="qa-q"><span class="who">Q5 · Ishita/Pritish</span>Implied confusion around why a single employee's data is fragmented across so many separate entities.</div>
+            <div class="qa-a">→ <b>Amogh:</b> "That is how SuccessFactor does it" — treated as a fact of the system's design, tied to the same historical explanation as Q4.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SECTION 16 : CHEAT SHEET ============ -->
+      <section class="topic" id="s16">
+        <div class="topic-head"><span class="topic-num">16</span><h2>Master Interview Cheat-Sheet</h2></div>
+
+        <div class="panel panel-interview" style="border-left-color:#2E4C74;">
+          <div class="panel-label">🎤 Rapid-fire reference — "walk me through what you know about SuccessFactors"</div>
+          <div class="cheat-list">
+            <div class="cheat-item"><div><div class="cheat-q">What is SuccessFactors, conceptually?</div><div class="cheat-a">A structured database — entities are tables, fields are columns. Employee Central is the module covering core HR data.</div></div></div>
+            <div class="cheat-item"><div><div class="cheat-q">What's an entity?</div><div class="cheat-a">A table-like data structure with fields, configured via Configure Object Definition and populated via Manage Data.</div></div></div>
+            <div class="cheat-item"><div><div class="cheat-q">What's a picklist?</div><div class="cheat-a">A dropdown/enum field type. UI shows a label; the system stores a code. Critical for API/reporting work — codes must be translated via the Picklist Center.</div></div></div>
+            <div class="cheat-item"><div><div class="cheat-q">What are the three entity categories?</div><div class="cheat-a">Core EC (PerPerson, EmpJob — foundational, built-in), Foundation Objects (Department, Location, Cost Center — essential org data, MDF-based), Generic/MDF Objects (fully custom, prefixed cust_).</div></div></div>
+            <div class="cheat-item"><div><div class="cheat-q">Why do entity categories live in different places?</div><div class="cheat-a">Historical — SF's gradual evolution and 2012 SAP acquisition meant only some entities could migrate to the newer MDF framework without breaking existing customer configs.</div></div></div>
+            <div class="cheat-item"><div><div class="cheat-q">Person vs Employment vs Position?</div><div class="cheat-a">Person = who you are (PII, independent of job). Employment = the contract tying you to the company. Position = a standalone "chair" in the org, vacant or filled, independent of any specific employee.</div></div></div>
+            <div class="cheat-item"><div><div class="cheat-q">What is effective dating?</div><div class="cheat-a">SF's core mechanism for never overwriting data — updates create new dated records instead, preserving full history. Functionally like Git version control. Critical for payroll/compliance accuracy. Identifiable by a clock icon; not every entity has it.</div></div></div>
+            <div class="cheat-item"><div><div class="cheat-q">How do you query historical vs current data?</div><div class="cheat-a">No date parameters = latest record only. Specify a from/to date range = full history within that window.</div></div></div>
+            <div class="cheat-item"><div><div class="cheat-q">How do you interact with SF data?</div><div class="cheat-a">UI (manual), OData APIs (integration/automation, documented in a reference guide), Reports (native reporting module).</div></div></div>
+            <div class="cheat-item"><div><div class="cheat-q">Why does SF look inconsistent in places?</div><div class="cheat-a">Because of its 2012 SAP acquisition and gradual XML-to-MDF migration — legacy and modern architecture coexist.</div></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SECTION 17 : OPEN QUESTIONS ============ -->
+      <section class="topic" id="s17">
+        <div class="topic-head"><span class="topic-num">17</span><h2>Open Questions / Transcription Ambiguities</h2></div>
+
+        <p style="color:var(--muted); margin-bottom:18px;">Flagging these rather than guessing, since the source transcript is auto-generated from speech and has some unclear spots.</p>
+
+        <div class="open-q">
+          <div class="n">01 — "BDPTD"</div>
+          <p>Mentioned right at the start ("this is just a small BDPTD I created"). Could not confidently map this to a known term/acronym. <b>Please confirm what this refers to.</b></p>
+        </div>
+        <div class="open-q">
+          <div class="n">02 — Third system's exact name</div>
+          <p>Heard as "GM D" / "GMD," but this seems to conflict with a separate reference to "integrtr GM T1" used for the second system. <b>Please confirm the exact identifier for system #3.</b></p>
+        </div>
+        <div class="open-q">
+          <div class="n">03 — "Anurag"</div>
+          <p>Appears abruptly with no clear context; likely either a name being called on or a transcription artifact.</p>
+        </div>
+        <div class="open-q">
+          <div class="n">04 — "Civil boogers"</div>
+          <p>Appears right before Pritish's Git/effective-dating question; almost certainly a mis-transcription, exact original phrase unclear.</p>
+        </div>
+        <div class="open-q">
+          <div class="n">05 — Phonetically garbled terms</div>
+          <p>Corrected by context throughout this document (e.g. "Pickless Center" → Picklist Center; "M job" → EmpJob). Confident in these based on surrounding context and on-screen evidence, but noting they were inferred, not verbatim.</p>
+        </div>
+        <div class="open-q">
+          <div class="n">06 — Exact effective date in the live Position demo</div>
+          <p>Trainer said "6th of March," self-corrected to "3rd of June," then settled on starting "2nd of July." Worth verifying against the recording if the specific date matters for your notes.</p>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="footer">
+      Generated reference · source: Day 1 training call transcript, Thu 2 Jul · everything above is traced directly to transcript content, with inferences flagged in §17.
+    </div>
+
+  </main>
+</div>
+
+<script>
+  // Scrollspy: highlight active sidebar link
+  const sections = document.querySelectorAll('section.topic');
+  const links = document.querySelectorAll('.sidebar nav a');
+  const linkMap = {};
+  links.forEach(l => linkMap[l.getAttribute('href').slice(1)] = l);
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      const id = entry.target.getAttribute('id');
+      if (entry.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        if (linkMap[id]) linkMap[id].classList.add('active');
+      }
+    });
+  }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+
+  sections.forEach(s => observer.observe(s));
+
+  // Copy-to-clipboard for interview answers
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-copy');
+      const text = document.getElementById(id).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const original = btn.textContent;
+        btn.textContent = 'Copied ✓';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = original; btn.classList.remove('copied'); }, 1500);
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
